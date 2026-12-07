@@ -171,8 +171,6 @@ main>section{position:relative;background:var(--bg)}
 .shot__more{display:inline-flex;gap:.4rem;align-items:center;opacity:0;transform:translateX(-8px);transition:opacity .4s,transform .5s var(--ease)}
 .note{margin-top:clamp(2.5rem,5vw,4rem);color:var(--mute);font-size:var(--t-small)}
 @media (hover:hover){
-  .gallery:has(.shot:hover) .shot:not(:hover){opacity:.5}
-  .shot{transition:opacity .5s}
   .shot:hover .shot__frame img,.shot:hover .shot__frame video,.shot:focus-visible .shot__frame img{scale:1.06}
   .shot:hover .shot__more,.shot:focus-visible .shot__more{opacity:1;transform:none}
 }
