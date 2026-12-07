@@ -97,6 +97,12 @@ main>section{position:relative;background:var(--bg)}
 @keyframes rise{from{transform:translateY(108%)}to{transform:none}}
 @keyframes fade{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes bgin{from{scale:1.14;opacity:.0}to{scale:1;opacity:1}}
+/* touch and small screens: no fixed layer inside a clipped box (it can freeze scrolling on phones); the photo scrolls with the page and drifts slightly */
+@media (max-width:860px),(hover:none){
+  .hero{clip-path:none;overflow:hidden}
+  .hero__bg{position:absolute;height:100%;min-height:0}
+  .hero__bg img{inset:auto;left:0;top:-10svh;width:100%;height:calc(100% + 20svh);translate:0 calc(var(--p) * 8svh)}
+}
 
 /* buttons */
 .cta{--bg2:var(--btn-bg);--fg2:var(--btn-fg);display:inline-flex;align-items:center;gap:1rem;min-height:58px;padding:.8rem 1.4rem .8rem 1.75rem;border-radius:999px;
@@ -185,8 +191,9 @@ html.has-cursor .shot__frame{cursor:none}
 .spec__body{grid-column:7/13;min-width:0;container-type:inline-size}
 .spec__body .h2{font-size:min(var(--t-h2),9.6cqw);margin-bottom:clamp(2rem,4vw,3.5rem);overflow-wrap:anywhere}
 .spec{border-top:1px solid var(--line)}
-.spec__row{display:grid;grid-template-columns:minmax(5.5rem,.8fr) 1.6fr 1fr;align-items:baseline;gap:1rem;padding-block:clamp(.9rem,1.5vw,1.3rem);border-bottom:1px solid var(--line)}
+.spec__row{display:grid;grid-template-columns:clamp(5rem,9cqw,7rem) minmax(0,1fr) auto;align-items:baseline;gap:1rem;padding-block:clamp(.9rem,1.5vw,1.3rem);border-bottom:1px solid var(--line)}
 .spec dt{color:var(--mute)}
+.spec .metric:not(:has(.num)){font-size:clamp(1.6rem,1rem + 2.4vw,3rem);overflow-wrap:anywhere}
 .spec .metric{font-family:var(--f-display);font-weight:500;font-size:var(--t-metric);line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums;transition:translate .6s var(--ease)}
 .spec .metric small{font-family:var(--f-mono);font-weight:400;font-size:var(--t-label);letter-spacing:.06em;margin-left:.5rem;color:var(--mute);text-transform:uppercase}
 .spec .imp{font-family:var(--f-mono);font-size:.875rem;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
