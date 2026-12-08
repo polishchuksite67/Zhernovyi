@@ -117,7 +117,7 @@ main>section{position:relative;background:var(--bg)}
 .cta--lg{min-height:72px;font-size:clamp(1.05rem,.95rem + .5vw,1.35rem);padding-inline:2.1rem 1.8rem}
 
 /* marquee */
-.marquee{overflow:hidden;border-block:1px solid var(--line);padding-block:clamp(1rem,2vw,1.6rem);background:var(--bg);position:relative}
+.marquee{overflow:hidden;overflow:clip;border-block:1px solid var(--line);padding-block:clamp(1rem,2vw,1.6rem);background:var(--bg);position:relative}
 .marquee__track{display:flex;width:max-content;animation:slide 42s linear infinite}
 .marquee__group{display:flex;flex:none;align-items:center;list-style:none;margin:0;padding:0}
 .marquee{--bh:clamp(1.6rem,1rem + 1.8vw,2.6rem)}
@@ -196,6 +196,8 @@ html.has-cursor .shot__frame{cursor:none}
 .lb[open]{display:grid;grid-template-rows:auto 1fr auto;padding:calc(env(safe-area-inset-top,0px) + 1rem) var(--gutter) calc(env(safe-area-inset-bottom,0px) + 1rem);gap:1rem}
 .lb__top,.lb__bot{display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .lb__img{min-height:0;display:flex;justify-content:center;align-items:center}
+.lb__img img{transition:filter .35s}
+.lb__img img.lo{filter:blur(8px)}
 .lb__img video,.lb__img img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--r)}
 .lb button{min-height:44px;min-width:44px;padding-inline:1.1rem;border:1px solid rgba(255,255,255,.18);border-radius:999px;font-size:var(--t-small);transition:background .3s,color .3s}
 .lb button:hover{background:#f3f2ef;color:#0a0a0b}
@@ -654,7 +656,7 @@ html.swap [data-i18n]{opacity:0;transition:none}
 
   /* marquee: duplicate the group for a seamless loop */
   var track=$('#marquee'),grp=track.firstElementChild;
-  (function(){var base=grp.innerHTML,w=grp.scrollWidth||1,n=Math.max(0,Math.ceil((window.screen.width||1920)*1.1/w)-1);
+  (function(){var mq0=track.parentNode;mq0.addEventListener('scroll',function(){mq0.scrollLeft=0});var base=grp.innerHTML,w=grp.scrollWidth||1,n=Math.max(0,Math.ceil((window.screen.width||1920)*1.1/w)-1);
     for(var i=0;i<n;i++)grp.insertAdjacentHTML('beforeend',base);
     var c=grp.cloneNode(true);c.setAttribute('aria-hidden','true');track.appendChild(c);})();
 
@@ -750,12 +752,14 @@ html.swap [data-i18n]{opacity:0;transition:none}
 
   /* ---------- lightbox ---------- */
   var lb=$('#lb'),idx=0,lbI=$('#lbImg'),lbV=$('#lbVid'),llist=[],lbFrom=null;
+  var lbTok=0;
+  function setImg(id){var tok=++lbTok,im=new Image();lbI.src='img/p/'+id+'-t.webp';lbI.classList.add('lo');im.onload=function(){if(tok===lbTok){lbI.src='img/p/'+id+'.webp';lbI.classList.remove('lo')}};im.src='img/p/'+id+'.webp'}
   function show(i){
     var n=llist.length;idx=(i+n)%n;var it=llist[idx];
     $('#lbCap').textContent=(it[4]||t('c.'+it[1]))+(it[3]?' · '+fdate(it[3]):'');
     $('#lbCount').textContent=(idx+1)+' / '+n;
     if(it[2]==='v'){lbI.hidden=true;lbV.hidden=false;lbV.poster='img/p/'+it[0]+'.webp';lbV.src='img/p/'+it[0]+'.mp4';var pr=lbV.play();if(pr&&pr.catch)pr.catch(function(){})}
-    else{lbV.pause();lbV.removeAttribute('src');lbV.hidden=true;lbI.hidden=false;lbI.alt=it[4]?it[4]+', '+t('name.full'):t('a.'+it[1]);lbI.src='img/p/'+it[0]+'.webp'}
+    else{lbV.pause();lbV.removeAttribute('src');lbV.hidden=true;lbI.hidden=false;lbI.alt=it[4]?it[4]+', '+t('name.full'):t('a.'+it[1]);setImg(it[0])}
     var nx=llist[(idx+1)%n];if(nx&&nx[2]!=='v'){(new Image()).src='img/p/'+nx[0]+'.webp'}
   }
   function openLb(i){cur.classList.remove('on');show(i);if(typeof lb.showModal==='function'){lb.showModal()}else{lb.setAttribute('open','')}}
@@ -765,7 +769,7 @@ html.swap [data-i18n]{opacity:0;transition:none}
   $('#lbNext').addEventListener('click',function(){show(idx+1)});
   lb.addEventListener('click',function(e){if(e.target===lb)lb.close()});
   lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1)});
-  lb.addEventListener('close',function(){lbV.pause();var b=lbFrom||(llist===glist?gal.querySelector('.shot[data-n="'+idx+'"]'):null);if(b)b.focus()});
+  lb.addEventListener('close',function(){lbV.pause();var b=lbFrom||(llist===glist?gal.querySelector('.shot[data-n="'+idx+'"]'):null);if(b)b.focus({preventScroll:true});var mq=document.querySelector('.marquee');if(mq)mq.scrollLeft=0});
 
   /* ---------- brand logos: hover preview + click to open ---------- */
   var BRI=[["b-nz","brand","i","","Natasha Zinko"],["b-rb","brand","i","","RB"],["b-am","brand","i","2025-08-10","Andreas Moskin"],["b-harvest","brand","i","","Harvest"],["b-rtf","brand","i","2026-05-02","Ready to Fight"],["b-ost","brand","i","","OST.1"],["b-walker","brand","i","2024-10-22","Walker"],["b-par","brand","i","2025-11-09","Six Zeros"],["b-kk","brand","i","2026-08-29","K"]],BRK=["nz", "rb", "am", "harvest", "rtf", "ost", "walker", "par", "kk"];
