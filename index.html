@@ -148,9 +148,15 @@ main>section{position:relative;background:var(--bg)}
 .mask>span{display:block}
 
 /* portfolio */
-.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--col-gap);row-gap:clamp(2rem,4vw,3.5rem);align-items:start}
-.gallery .shot:nth-child(3n+2){margin-top:clamp(2rem,6vw,5rem)}
+.gallery{--tg:clamp(.55rem,1.1vw,1rem);--cw:min(calc((100vw - 2*var(--gutter,1.25rem) - 3*var(--tg))/4),clamp(6rem,calc((100svh - 20rem)/3*.8),16rem));display:grid;grid-template-columns:repeat(4,var(--cw));gap:var(--tg);justify-content:center;align-items:start}
 .shot{display:block;width:100%;text-align:left}
+#portfolio{padding-top:clamp(4.5rem,9svh,6rem)}
+#portfolio .sec__head{margin-bottom:clamp(1rem,2.5svh,1.75rem)}
+#portfolio .h2{font-size:clamp(2.4rem,5.5vw,4.6rem)}
+.tile__n{position:absolute;left:.6rem;right:.6rem;bottom:.55rem;z-index:2;color:#f3f2ef;line-height:1.25}
+.tile__c{position:absolute;right:.5rem;top:.5rem;z-index:2;background:rgba(10,10,11,.6);color:#f3f2ef;padding:.2rem .5rem;border-radius:999px;backdrop-filter:blur(6px)}
+.tile__p{position:absolute;left:.5rem;top:.5rem;z-index:2;width:1.5rem;height:1.5rem;border-radius:50%;background:rgba(10,10,11,.6);display:grid;place-items:center;color:#f3f2ef;font-size:.6rem;backdrop-filter:blur(6px)}
+.shot__frame::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.6));pointer-events:none;z-index:1}
 .shot__frame{display:block;overflow:hidden;background:var(--surface);border-radius:var(--r);position:relative}
 .shot__frame{aspect-ratio:4/5}
 .shot__frame img,.shot__frame video{object-position:50% 22%;transition:scale 1.2s var(--ease)}
@@ -162,7 +168,7 @@ main>section{position:relative;background:var(--bg)}
 .shot.new{animation:shotin .9s var(--ease) both;animation-delay:calc(var(--d,0)*45ms)}
 @keyframes shotin{from{opacity:0;translate:0 26px}}
 @media (prefers-reduced-motion:reduce){.shot.new{animation:none}}
-.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:clamp(1.75rem,3.5vw,3rem)}
+.filters{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:clamp(1.5rem,3vw,2.5rem)}
 .chip{min-height:44px;display:inline-flex;align-items:center;gap:.55rem;padding:0 1.15rem;border:1px solid var(--line);border-radius:999px;font-size:var(--t-small);transition:background .3s,color .3s,border-color .3s}
 .chip sup{font-family:var(--f-mono);font-size:.68em;color:var(--mute);vertical-align:baseline;transition:color .3s}
 .chip:hover{border-color:var(--fg)}
@@ -302,14 +308,14 @@ html.swap [data-i18n]{opacity:0;transition:none}
   .marquee{--bh:1.2rem;padding-block:1.1rem;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
   .marquee__track{animation-duration:21s;will-change:transform;backface-visibility:hidden}
   .brand{margin-inline:1.6rem}
-  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.75rem;row-gap:1.5rem}
-  .gallery .shot:nth-child(3n+2){margin-top:0}
-  .gallery .shot:nth-child(2n){margin-top:2rem}
-  .shot__more{display:none}
-  .shot__cap{padding-top:.6rem}
-  .filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);scrollbar-width:none}
+  .filters{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--gutter) * -1);padding-inline:var(--gutter);scrollbar-width:none}
   .filters::-webkit-scrollbar{display:none}
   .chip{flex:none}
+}
+@media (max-width:600px){
+  .gallery{--tg:.45rem;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tile__n{font-size:.55rem;left:.35rem;right:.35rem;bottom:.35rem}
+  .tile__c{display:none}
   .spec__row{grid-template-columns:1fr auto;row-gap:.25rem}
   .spec dt{grid-column:1/-1}
   .about__photo{grid-column:1/-1;aspect-ratio:4/5}
@@ -404,9 +410,8 @@ html.swap [data-i18n]{opacity:0;transition:none}
         <p class="label" data-reveal><span data-i18n="p.sub1">Selected frames</span><span data-i18n="p.sub2">Tap to enlarge</span></p>
       </div>
 
-      <div class="filters" id="filters" role="group" data-i18n-aria="g.filter" aria-label="Filter by shoot type"></div>
       <div class="gallery" id="gallery"></div>
-      <div class="gal-more" id="galMore" hidden><button type="button" id="galMoreBtn"><span data-i18n="g.more">Show more</span> <span id="galLeft"></span></button></div>
+      <div class="filters" id="filters" role="group" data-i18n-aria="g.filter" aria-label="Filter by shoot type"></div>
     </div>
   </section>
 
@@ -525,43 +530,60 @@ html.swap [data-i18n]{opacity:0;transition:none}
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root=document.documentElement;
 
-  /* ---------- portfolio: filters + gallery ---------- */
-  var ITEMS=[["0165","campaign","i","2024-10-22"],["9272","campaign","i"],["8580","lookbook","i","2025-08-23"],["0468","campaign","i"],["0519","lookbook","i","2026-09-03"],["sd1","video","v","2025-10-21"],["look_12","video","v"],["8503","tailoring","i","2025-08-10"],["9285","editorial","i","2025-10-16"],["0189","basics","i"],["0329","beauty","i","2025-06-18"],["0545","night","i","2025-11-09"],["0472","campaign","i"],["0522","lookbook","i","2026-09-03"],["look_14","video","v"],["8507","tailoring","i","2025-08-10"],["9286","editorial","i","2025-10-16"],["0191","basics","i"],["0327","beauty","i","2025-06-18"],["0556","night","i","2025-11-09"],["0475","campaign","i"],["0523","lookbook","i","2026-08-29"],["look_18","video","v"],["8511","tailoring","i","2025-08-10"],["9287","editorial","i","2025-10-16"],["sd2","video","v","2025-10-21"],["0273","basics","i"],["0339","beauty","i","2025-06-18"],["0561","night","i","2025-11-09"],["0478","campaign","i"],["0525","lookbook","i","2026-08-29"],["look_19","video","v"],["8523","tailoring","i","2025-08-10"],["9289","editorial","i","2025-10-16"],["0278","basics","i","2025-05-05"],["0521","beauty","i","2026-09-03"],["0562","night","i","2025-11-09"],["0483","campaign","i"],["0531","lookbook","i","2026-08-29"],["an5","video","v"],["8529","tailoring","i","2025-08-10"],["9290","editorial","i","2025-10-16"],["0294","basics","i"],["9266","beauty","i","2026-02-02"],["0487","campaign","i"],["sd3","video","v","2025-10-21"],["8563","lookbook","i","2025-08-23"],["an10","video","v"],["8531","tailoring","i","2025-08-10"],["9291","editorial","i","2025-10-16"],["0295","basics","i"],["0490","beauty","i"],["0488","campaign","i"],["8564","lookbook","i","2025-08-23"],["m0155","video","v"],["8518","tailoring","i","2025-08-10"],["0164","editorial","i","2024-10-22"],["0312","basics","i"],["0449","campaign","i"],["8566","lookbook","i","2025-08-23"],["8525","tailoring","i","2025-08-10"],["0251","editorial","i","2025-05-02"],["0500","basics","i","2026-06-18"],["9271","campaign","i","2026-02-02"],["8568","lookbook","i","2025-08-23"],["8527","tailoring","i","2025-08-10"],["8686","basics","i","2026-10-16"],["0075","campaign","i"],["8575","lookbook","i","2025-08-23"],["8693","basics","i","2026-10-16"],["8699","basics","i","2026-10-16"],["0206","lookbook","i"],["0211","lookbook","i"],["0221","lookbook","i"]],CATS=["campaign", "lookbook", "video", "tailoring", "editorial", "basics", "beauty", "night"],PAGE=12,gcat='all',glimit=PAGE,glist=[];
-  var gal=$('#gallery'),fbar=$('#filters'),gmore=$('#galMore');
+  /* ---------- portfolio board: one tile per brand/shoot, filter below ---------- */
+  var ITEMS=[["0165","campaign","i","2024-10-22"],["9272","campaign","i"],["8580","lookbook","i","2025-08-23"],["0468","campaign","i"],["0519","lookbook","i","2026-09-03"],["sd1","video","v","2025-10-21"],["look_12","video","v"],["8503","tailoring","i","2025-08-10"],["9285","editorial","i","2025-10-16"],["0189","basics","i"],["0329","beauty","i","2025-06-18"],["0545","night","i","2025-11-09"],["0472","campaign","i"],["0522","lookbook","i","2026-09-03"],["look_14","video","v"],["8507","tailoring","i","2025-08-10"],["9286","editorial","i","2025-10-16"],["0191","basics","i"],["0327","beauty","i","2025-06-18"],["0556","night","i","2025-11-09"],["0475","campaign","i"],["0523","lookbook","i","2026-08-29"],["look_18","video","v"],["8511","tailoring","i","2025-08-10"],["9287","editorial","i","2025-10-16"],["sd2","video","v","2025-10-21"],["0273","basics","i"],["0339","beauty","i","2025-06-18"],["0561","night","i","2025-11-09"],["0478","campaign","i"],["0525","lookbook","i","2026-08-29"],["look_19","video","v"],["8523","tailoring","i","2025-08-10"],["9289","editorial","i","2025-10-16"],["0278","basics","i","2025-05-05"],["0521","beauty","i","2026-09-03"],["0562","night","i","2025-11-09"],["0483","campaign","i"],["0531","lookbook","i","2026-08-29"],["an5","video","v"],["8529","tailoring","i","2025-08-10"],["9290","editorial","i","2025-10-16"],["0294","basics","i"],["9266","beauty","i","2026-02-02"],["0487","campaign","i"],["sd3","video","v","2025-10-21"],["8563","lookbook","i","2025-08-23"],["an10","video","v"],["8531","tailoring","i","2025-08-10"],["9291","editorial","i","2025-10-16"],["0295","basics","i"],["0490","beauty","i"],["0488","campaign","i"],["8564","lookbook","i","2025-08-23"],["m0155","video","v"],["8518","tailoring","i","2025-08-10"],["0164","editorial","i","2024-10-22"],["0312","basics","i"],["0449","campaign","i"],["8566","lookbook","i","2025-08-23"],["8525","tailoring","i","2025-08-10"],["0251","editorial","i","2025-05-02"],["0500","basics","i","2026-06-18"],["9271","campaign","i","2026-02-02"],["8568","lookbook","i","2025-08-23"],["8527","tailoring","i","2025-08-10"],["8686","basics","i","2026-10-16"],["0075","campaign","i"],["8575","lookbook","i","2025-08-23"],["8693","basics","i","2026-10-16"],["8699","basics","i","2026-10-16"],["0206","lookbook","i"],["0211","lookbook","i"],["0221","lookbook","i"]],CATS=["campaign", "lookbook", "video", "tailoring", "editorial", "basics", "beauty", "night"],BRI=[["b-nz","brand","i","","Natasha Zinko"],["b-rb","brand","i","","RB"],["b-am","brand","i","2025-08-10","Andreas Moskin"],["b-harvest","brand","i","","Harvest"],["b-rtf","brand","i","2026-05-02","Ready to Fight"],["b-ost","brand","i","","OST.1"],["b-walker","brand","i","2024-10-22","Walker"],["b-par","brand","i","2025-11-09","Six Zeros"],["b-kk","brand","i","2026-08-29","K"]],BRK=["nz", "rb", "am", "harvest", "rtf", "ost", "walker", "par", "kk"],gcat='all',TILES=[],byId={},used={'0562':1,'0531':1,'0164':1};
+  var gal=$('#gallery'),fbar=$('#filters');
+  ITEMS.forEach(function(i){byId[i[0]]=i});
+  function mk(id,name){var a=byId[id].slice();while(a.length<4)a.push('');if(name)a[4]=name;used[id]=1;return a}
+  function brand(k,extra,types){var b=BRI[BRK.indexOf(k)];return {k:k,n:b[4],t:types,items:[b].concat((extra||[]).map(function(id){return mk(id,b[4])}))}}
+  (function(){
+    var T={};
+    T.nz=brand('nz',[],['basics']);T.rb=brand('rb',[],['basics']);T.harvest=brand('harvest',[],['basics']);
+    T.am=brand('am',['8503','8507','8511','8523','8529','8531','8518','8525','8527'],['tailoring']);
+    T.rtf=brand('rtf',[],['campaign']);T.ost=brand('ost',[],['editorial']);
+    T.walker=brand('walker',['0165'],['campaign']);
+    T.par=brand('par',['0545','0556','0561'],['night']);
+    T.kk=brand('kk',['0519','0522','0523','0525'],['lookbook']);
+    T.sd={k:'sd',n:'Saint Daniil',t:['video'],items:['sd1','sd2','sd3'].map(function(id){return mk(id,'Saint Daniil')})};
+    var st=ITEMS.filter(function(i){return i[1]==='campaign'&&!used[i[0]]});
+    T.street={k:'street',lk:'campaign',t:['campaign'],items:st.map(function(i){used[i[0]]=1;return i})};
+    var rest=ITEMS.filter(function(i){return !used[i[0]]});
+    rest.sort(function(a,b){return (a[0]==='8580'?-1:0)-(b[0]==='8580'?-1:0)});
+    var ts={};rest.forEach(function(i){ts[i[1]]=1});
+    T.more={k:'more',lk:'more',t:Object.keys(ts),items:rest};
+    TILES=['street','nz','am','walker','par','harvest','sd','rb','rtf','kk','ost','more'].map(function(k){return T[k]});
+  })();
   var ARROW='<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>';
-  var vio=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){
-    var v=en.target;if(reduce)return;
-    if(en.isIntersecting){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else v.pause();
-  })},{threshold:.5}):null;
   function fdate(d){var x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString(lang==='uk'?'uk-UA':'en-GB',{day:'numeric',month:'short',year:'numeric'}).replace(/\s?р\.$/,'')}
-  function setDates(){$$('time[data-d]').forEach(function(e){e.textContent=fdate(e.getAttribute('data-d'))})}
+  function setDates(){}
+  function inCat(t,it,c){return it[1]===c||(it[1]==='brand'&&t.t.indexOf(c)>-1)}
+  function tileList(t){if(gcat==='all')return t.items;var m=t.items.filter(function(it){return inCat(t,it,gcat)});return m.length?m:t.items}
   function buildChips(){
-    var h='',all=[['all',ITEMS.length]].concat(CATS.map(function(c){return [c,ITEMS.filter(function(i){return i[1]===c}).length]}));
-    all.forEach(function(a){h+='<button type="button" class="chip" data-cat="'+a[0]+'" aria-pressed="'+(a[0]===gcat)+'"><span data-i18n="c.'+a[0]+'"></span><sup>'+a[1]+'</sup></button>'});
+    var h='';
+    [['all',TILES.reduce(function(n,t){return n+t.items.length},0)]].concat(CATS.map(function(c){return [c,TILES.reduce(function(n,t){return n+t.items.filter(function(it){return inCat(t,it,c)}).length},0)]})).forEach(function(a){
+      if(!a[1])return;h+='<button type="button" class="chip" data-cat="'+a[0]+'" aria-pressed="'+(a[0]===gcat)+'"><span data-i18n="c.'+a[0]+'"></span><sup>'+a[1]+'</sup></button>'});
     fbar.innerHTML=h;
   }
-  function renderGal(from){
-    glist=ITEMS.filter(function(i){return gcat==='all'||i[1]===gcat});
-    var h='';
-    glist.slice(from,glimit).forEach(function(it,k){
-      var id=it[0],v=it[2]==='v',n=from+k;
-      h+='<button class="shot new" type="button" data-n="'+n+'" style="--d:'+(k%PAGE)+'"><span class="shot__frame">'+
-        (v?'<video muted loop playsinline preload="none" poster="img/p/'+id+'.webp" src="img/p/'+id+'.mp4" aria-hidden="true"></video><span class="shot__badge label" data-i18n="c.video"></span>'
-          :'<img src="img/p/'+id+'-t.webp" loading="lazy" decoding="async" alt="" data-i18n-alt="a.'+it[1]+'">')+
-        '</span><span class="shot__cap label"><span class="shot__meta"><b data-i18n="c.'+it[1]+'"></b>'+(it[3]?'<time class="shot__date" datetime="'+it[3]+'" data-d="'+it[3]+'"></time>':'')+'</span><span class="shot__more"><span data-i18n="g.view"></span> '+ARROW+'</span></span></button>';
+  function renderGal(){
+    var h='',k=0;
+    TILES.forEach(function(t){
+      var l=tileList(t);if(gcat!=='all'&&!t.items.some(function(it){return inCat(t,it,gcat)}))return;
+      var c=l[0],v=c[2]==='v',src=v?'img/p/'+c[0]+'.webp':'img/p/'+c[0]+'-t.webp';
+      h+='<button class="shot tile new" type="button" data-k="'+t.k+'" style="--d:'+(k++)+'"><span class="shot__frame">'+
+        '<img src="'+src+'" loading="lazy" decoding="async" '+(t.n?'alt="'+t.n+'"':'alt="" data-i18n-alt="a.'+c[1]+'"')+'>'+
+        (v?'<span class="tile__p" aria-hidden="true">&#9654;</span>':'')+
+        '<span class="tile__n label">'+(t.n?t.n:'<span data-i18n="c.'+t.lk+'"></span>')+'</span>'+
+        '<span class="tile__c label">'+l.length+'</span></span></button>';
     });
-    if(from===0)gal.innerHTML=h;else gal.insertAdjacentHTML('beforeend',h);
-    if(vio)$$('video:not([data-o])',gal).forEach(function(v){v.setAttribute('data-o','1');vio.observe(v)});
-    var left=glist.length-glimit;gmore.hidden=left<=0;$('#galLeft').textContent=left>0?'('+left+')':'';
-    apply(lang,false);
+    gal.innerHTML=h;apply(lang,false);
   }
   fbar.addEventListener('click',function(e){
     var b=e.target.closest('.chip');if(!b)return;
-    gcat=b.getAttribute('data-cat');glimit=PAGE;
+    gcat=b.getAttribute('data-cat');
     $$('.chip',fbar).forEach(function(c){c.setAttribute('aria-pressed',c===b)});
-    renderGal(0);
+    renderGal();
   });
-  $('#galMoreBtn').addEventListener('click',function(){var f=glimit;glimit+=PAGE;renderGal(f)});
+  function openTile(k,from){var t=TILES.filter(function(x){return x.k===k})[0];if(!t)return;llist=tileList(t);lbFrom=from||null;openLb(0)}
   buildChips();
 
   /* ---------- i18n ---------- */
@@ -574,7 +596,7 @@ html.swap [data-i18n]{opacity:0;transition:none}
       'hero.role':'Fashion & Commercial Model','hero.cta':'Book / Contact',
       'hero.alt':'Artem Zhernovyi with cropped bleached hair, in an oversized grey graphic tee and black cargo trousers, reclining on stacked tyres with pink wheels in front of a black motorcycle and a chequered flag',
       
-      'p.title':'Portfolio','p.sub1':'Selected frames','p.sub2':'Tap to enlarge · filter by shoot type','g.view':'View','c.all':"All",'c.campaign':"Campaign / Street",'c.lookbook':"Lookbook",'c.tailoring':"Tailoring",'c.editorial':"Editorial",'c.basics':"Basics / E-com",'c.beauty':"Beauty & Body",'c.night':"Night",'c.video':"Video",'a.campaign':"Artem Zhernovyi, campaign and street shoot",'a.lookbook':"Artem Zhernovyi, lookbook shoot",'a.tailoring':"Artem Zhernovyi, tailoring and suits shoot",'a.editorial':"Artem Zhernovyi, editorial shoot",'a.basics':"Artem Zhernovyi, basics and e-commerce shoot",'a.beauty':"Artem Zhernovyi, beauty and body shoot",'a.night':"Artem Zhernovyi, night shoot",'a.video':"Artem Zhernovyi, video",'g.more':"Show more",'g.filter':"Filter by shoot type",
+      'p.title':'Portfolio','p.sub1':'Selected frames','p.sub2':'Tap a brand to open its shoot','g.view':'View','c.all':"All",'c.campaign':"Campaign / Street",'c.lookbook':"Lookbook",'c.tailoring':"Tailoring",'c.editorial':"Editorial",'c.basics':"Basics / E-com",'c.beauty':"Beauty & Body",'c.night':"Night",'c.video':"Video",'a.campaign':"Artem Zhernovyi, campaign and street shoot",'a.lookbook':"Artem Zhernovyi, lookbook shoot",'a.tailoring':"Artem Zhernovyi, tailoring and suits shoot",'a.editorial':"Artem Zhernovyi, editorial shoot",'a.basics':"Artem Zhernovyi, basics and e-commerce shoot",'a.beauty':"Artem Zhernovyi, beauty and body shoot",'a.night':"Artem Zhernovyi, night shoot",'a.video':"Artem Zhernovyi, video",'g.more':"Show more",'c.more':"More work",'g.filter':"Filter by shoot type",
       
       
       
@@ -602,7 +624,7 @@ html.swap [data-i18n]{opacity:0;transition:none}
       'hero.role':'Fashion та комерційна модель','hero.cta':'Забронювати / Написати',
       'hero.alt':'Артем Жерновий з короткою освітленою стрижкою, у сірій оверсайз-футболці з принтом і чорних карго, напівлежить на шинах з рожевими дисками на тлі чорного мотоцикла та картатого прапора',
       
-      'p.title':'Портфоліо','p.sub1':'Вибрані кадри','p.sub2':'Натисніть, щоб збільшити · фільтр за типом зйомки','g.view':'Дивитися','c.all':"Усе",'c.campaign':"Кампейн / Стріт",'c.lookbook':"Лукбук",'c.tailoring':"Костюми",'c.editorial':"Едиторіал",'c.basics':"Базовий одяг",'c.beauty':"Б’юті та тіло",'c.night':"Ніч",'c.video':"Відео",'a.campaign':"Артем Жерновий, кампейн та стріт-зйомка",'a.lookbook':"Артем Жерновий, лукбук",'a.tailoring':"Артем Жерновий, зйомка костюмів",'a.editorial':"Артем Жерновий, едиторіал",'a.basics':"Артем Жерновий, базовий одяг, e-commerce",'a.beauty':"Артем Жерновий, б’юті та тіло",'a.night':"Артем Жерновий, нічна зйомка",'a.video':"Артем Жерновий, відео",'g.more':"Показати ще",'g.filter':"Фільтр за типом зйомки",
+      'p.title':'Портфоліо','p.sub1':'Вибрані кадри','p.sub2':'Натисніть на бренд, щоб відкрити зйомку','g.view':'Дивитися','c.all':"Усе",'c.campaign':"Кампейн / Стріт",'c.lookbook':"Лукбук",'c.tailoring':"Костюми",'c.editorial':"Едиторіал",'c.basics':"Базовий одяг",'c.beauty':"Б’юті та тіло",'c.night':"Ніч",'c.video':"Відео",'a.campaign':"Артем Жерновий, кампейн та стріт-зйомка",'a.lookbook':"Артем Жерновий, лукбук",'a.tailoring':"Артем Жерновий, зйомка костюмів",'a.editorial':"Артем Жерновий, едиторіал",'a.basics':"Артем Жерновий, базовий одяг, e-commerce",'a.beauty':"Артем Жерновий, б’юті та тіло",'a.night':"Артем Жерновий, нічна зйомка",'a.video':"Артем Жерновий, відео",'g.more':"Показати ще",'c.more':"Ще роботи",'g.filter':"Фільтр за типом зйомки",
       
       
       
@@ -664,7 +686,7 @@ html.swap [data-i18n]{opacity:0;transition:none}
     for(var i=0;i<n;i++)grp.insertAdjacentHTML('beforeend',base);
     var c=grp.cloneNode(true);c.setAttribute('aria-hidden','true');track.appendChild(c);})();
 
-  apply(lang,false);renderGal(0);
+  apply(lang,false);renderGal();
   window.addEventListener('resize',fit);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   window.addEventListener('load',function(){fit();setTimeout(fit,600);setTimeout(fit,2000)});
@@ -767,16 +789,15 @@ html.swap [data-i18n]{opacity:0;transition:none}
     var nx=llist[(idx+1)%n];if(nx&&nx[2]!=='v'){(new Image()).src='img/p/'+nx[0]+'.webp'}
   }
   function openLb(i){cur.classList.remove('on');show(i);if(typeof lb.showModal==='function'){lb.showModal()}else{lb.setAttribute('open','')}}
-  gal.addEventListener('click',function(e){var b=e.target.closest('.shot');if(b){llist=glist;lbFrom=null;openLb(+b.getAttribute('data-n'))}});
+  gal.addEventListener('click',function(e){var b=e.target.closest('.shot');if(b)openTile(b.getAttribute('data-k'),b)});
   $('#lbClose').addEventListener('click',function(){lb.close()});
   $('#lbPrev').addEventListener('click',function(){show(idx-1)});
   $('#lbNext').addEventListener('click',function(){show(idx+1)});
   lb.addEventListener('click',function(e){if(e.target===lb)lb.close()});
   lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1)});
-  lb.addEventListener('close',function(){lbV.pause();var b=lbFrom||(llist===glist?gal.querySelector('.shot[data-n="'+idx+'"]'):null);if(b)b.focus({preventScroll:true});var mq=document.querySelector('.marquee');if(mq)mq.scrollLeft=0});
+  lb.addEventListener('close',function(){lbV.pause();var b=lbFrom;if(b)b.focus({preventScroll:true});var mq=document.querySelector('.marquee');if(mq)mq.scrollLeft=0});
 
   /* ---------- brand logos: hover preview + click to open ---------- */
-  var BRI=[["b-nz","brand","i","","Natasha Zinko"],["b-rb","brand","i","","RB"],["b-am","brand","i","2025-08-10","Andreas Moskin"],["b-harvest","brand","i","","Harvest"],["b-rtf","brand","i","2026-05-02","Ready to Fight"],["b-ost","brand","i","","OST.1"],["b-walker","brand","i","2024-10-22","Walker"],["b-par","brand","i","2025-11-09","Six Zeros"],["b-kk","brand","i","2026-08-29","K"]],BRK=["nz", "rb", "am", "harvest", "rtf", "ost", "walker", "par", "kk"];
   (function(){
     var bp=$('#bprev'),bpi=$('img',bp),bpl=$('.label',bp),cur_=null,canHover=window.matchMedia('(hover:hover)').matches;
     $$('#marquee .brand').forEach(function(li){var m=/brand--(\w+)/.exec(li.className);if(m&&BRK.indexOf(m[1])>-1)li.setAttribute('data-b',m[1])});
@@ -790,7 +811,7 @@ html.swap [data-i18n]{opacity:0;transition:none}
       trk.addEventListener('mouseout',function(e){var li=e.target.closest('.brand[data-b]');if(li&&!li.contains(e.relatedTarget))hide()});
       window.addEventListener('scroll',hide,{passive:true});
     }
-    function open(li){hide();llist=BRI;lbFrom=li;openLb(BRK.indexOf(li.getAttribute('data-b')))}
+    function open(li){hide();openTile(li.getAttribute('data-b'),li)}
     $('#marquee').addEventListener('click',function(e){var li=e.target.closest('.brand[data-b]');if(li)open(li)});
     $('#marquee').addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var li=e.target.closest('.brand[data-b]');if(li){e.preventDefault();open(li)}});
   })();
