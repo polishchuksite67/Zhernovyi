@@ -74,6 +74,14 @@ drop policy if exists images_write on public.site_images;
 create policy images_read  on public.site_images for select using (true);
 create policy images_write on public.site_images for all    using (public.is_admin()) with check (public.is_admin());
 
+
+-- API grants (needed when "Grant API access to new tables automatically" is off)
+grant usage on schema public to anon, authenticated;
+grant select on public.tiles, public.items, public.site_texts, public.site_images to anon, authenticated;
+grant insert, update, delete on public.tiles, public.items, public.site_texts, public.site_images to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- photo storage (public read, admin-only upload/delete)
 insert into storage.buckets (id, name, public) values ('portfolio', 'portfolio', true)
   on conflict (id) do update set public = true;
