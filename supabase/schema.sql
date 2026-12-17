@@ -40,6 +40,12 @@ create table if not exists public.site_images (
   url text not null
 );
 
+create table if not exists public.site_params (
+  key   text primary key,                  -- height | chest | waist | hips | shoes
+  value text not null,                     -- number shown in the big metric
+  imp   text                               -- imperial text next to it
+);
+
 -- who may edit: add your login e-mail below (the user itself is created in Authentication -> Users)
 create table if not exists public.admins (email text primary key);
 
@@ -52,6 +58,7 @@ alter table public.tiles       enable row level security;
 alter table public.items       enable row level security;
 alter table public.site_texts  enable row level security;
 alter table public.site_images enable row level security;
+alter table public.site_params enable row level security;
 alter table public.admins      enable row level security;   -- no policies: not readable through the API
 
 drop policy if exists tiles_read  on public.tiles;
@@ -75,10 +82,15 @@ create policy images_read  on public.site_images for select using (true);
 create policy images_write on public.site_images for all    using (public.is_admin()) with check (public.is_admin());
 
 
+drop policy if exists params_read  on public.site_params;
+drop policy if exists params_write on public.site_params;
+create policy params_read  on public.site_params for select using (true);
+create policy params_write on public.site_params for all    using (public.is_admin()) with check (public.is_admin());
+
 -- API grants (needed when "Grant API access to new tables automatically" is off)
 grant usage on schema public to anon, authenticated;
-grant select on public.tiles, public.items, public.site_texts, public.site_images to anon, authenticated;
-grant insert, update, delete on public.tiles, public.items, public.site_texts, public.site_images to authenticated;
+grant select on public.tiles, public.items, public.site_texts, public.site_images, public.site_params to anon, authenticated;
+grant insert, update, delete on public.tiles, public.items, public.site_texts, public.site_images, public.site_params to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
 

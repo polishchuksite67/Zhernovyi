@@ -83,9 +83,13 @@ main{max-width:1280px;margin:0 auto;padding:1.2rem}
 var C=window.ZH_SB||{},BASE=(C.url||'').replace(/\/$/,''),KEY=C.key||'',I18=window.ZH_I18N||{en:{},uk:{}};
 var CATS=['campaign','lookbook','video','tailoring','editorial','basics','beauty','night'];
 var SIZES={p:'Мала вертикальна',P:'Велика вертикальна (2×2)',l:'Широка (2×1)',L:'Дуже широка (3×1)'};
-var IMGS={hero:'Головний екран (hero)',measurements:'Блок «Параметри»',about:'Блок «Про мене»'};
+var IMGS={measurements:'Блок «Параметри»',about:'Блок «Про мене»'};
+var PARAMS=[{k:'height',l:'Зріст',u:'см',cm:1,d:['181','5′ 11½″']},{k:'chest',l:'Груди',u:'см',cm:1,d:['102','40″']},{k:'waist',l:'Талія',u:'см',cm:1,d:['78','30½″']},{k:'hips',l:'Стегна',u:'см',cm:1,d:['98','38½″']},{k:'shoes',l:'Взуття (EU)',u:'EU',d:['43','9 US · 8.5 UK']}];
+var TXT_PARAMS=[['m.brown','Колір волосся'],['m.blue','Колір очей']];
+var HIDE=/^(hero\.|nav\.|menu\.|aria\.|lb\.|name\.|skip$|m\.(height|chest|waist|hips|shoes|hair|eyes|brown|blue)$)/;
+var GRP={title:'Заголовок сторінки',brands:'Бренди',s:'Теги зйомок',a:'Описи фото (alt)',p:'Портфоліо',g:'Галерея',c:'Контакти і типи зйомок',sh:'Блок «Види зйомок»',m:'Параметри (заголовок і підпис)',u:'Одиниці',about:'Про мене',t:'Теги'};
 var app=document.getElementById('app'),toastEl=document.getElementById('toast');
-var S={sess:null,tiles:[],items:[],texts:{},imgs:{},tab:'portfolio',tile:null,q:''};
+var S={sess:null,tiles:[],items:[],texts:{},imgs:{},params:{},tab:'portfolio',tile:null,q:''};
 
 function $(s,r){return (r||document).querySelector(s)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -134,8 +138,8 @@ function resize(file,long,q){
 
 /* ---------- data ---------- */
 function loadAll(){
-  return Promise.all([rest('GET','tiles?select=*&order=sort.asc,slug.asc'),rest('GET','items?select=*&order=sort.asc,id.asc'),rest('GET','site_texts?select=*'),rest('GET','site_images?select=*')]).then(function(a){
-    S.tiles=a[0]||[];S.items=a[1]||[];S.texts={};(a[2]||[]).forEach(function(r){S.texts[r.lang+'|'+r.key]=r.value});S.imgs={};(a[3]||[]).forEach(function(r){S.imgs[r.key]=r.url});
+  return Promise.all([rest('GET','tiles?select=*&order=sort.asc,slug.asc'),rest('GET','items?select=*&order=sort.asc,id.asc'),rest('GET','site_texts?select=*'),rest('GET','site_images?select=*'),rest('GET','site_params?select=*').catch(function(){return []})]).then(function(a){
+    S.tiles=a[0]||[];S.items=a[1]||[];S.texts={};(a[2]||[]).forEach(function(r){S.texts[r.lang+'|'+r.key]=r.value});S.imgs={};(a[3]||[]).forEach(function(r){S.imgs[r.key]=r.url});S.params={};(a[4]||[]).forEach(function(r){S.params[r.key]=r});
   });
 }
 function itemsOf(slug){return S.items.filter(function(i){return i.tile===slug})}
@@ -146,11 +150,11 @@ function coverOf(t){var l=itemsOf(t.slug);return l.filter(function(i){return i.i
 function render(){
   if(!BASE||!KEY){app.innerHTML='<div class="login"><h1>Адмінка</h1><p>Спершу впишіть <b>url</b> і <b>key</b> проєкту Supabase у файл <code>supabase-config.js</code> (інструкція в ADMIN.md).</p></div>';return}
   if(!S.sess){loginView();return}
-  var tabs=[['portfolio','Портфоліо'],['texts','Тексти'],['images','Фото блоків']];
+  var tabs=[['portfolio','Портфоліо'],['params','Параметри'],['texts','Тексти'],['images','Фото блоків']];
   app.innerHTML='<header><h1>Адмінка · Artem Zhernovyi</h1>'+tabs.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'<span class="sp"></span><a class="who" href="./" target="_blank" rel="noopener" style="color:inherit">Відкрити сайт ↗</a><span class="who">'+esc(S.sess.email||'')+'</span><button data-act="logout">Вийти</button></header><main id="main"></main>';
   var m=$('#main');
   if(S.tab==='portfolio')S.tile&&tileBy(S.tile)?tileView(m):boardView(m);
-  else if(S.tab==='texts')textsView(m);else imagesView(m);
+  else if(S.tab==='params')paramsView(m);else if(S.tab==='texts')textsView(m);else imagesView(m);
 }
 function loginView(){
   app.innerHTML='<form class="login" id="lf"><h1>Вхід в адмінку</h1><label>E-mail</label><input type="email" name="e" required autocomplete="username"><label>Пароль</label><input type="password" name="p" required autocomplete="current-password"><p class="err" id="le"></p><button class="primary" style="width:100%">Увійти</button></form>';
@@ -194,18 +198,37 @@ function tileView(m){
   $('#file').addEventListener('change',function(ev){addFiles(ev.target.files);ev.target.value=''});
 }
 function textsView(m){
-  var keys=Object.keys(I18.en),q=S.q.toLowerCase(),h='<div class="bar"><input id="tq" placeholder="Пошук за ключем або текстом…" value="'+esc(S.q)+'" style="max-width:360px"><span class="note">Зміни зберігаються одразу при виході з поля. Простий текст, без HTML.</span></div>',last='';
+  var ORD=['title','p','g','c','sh','s','t','m','about','brands','u','a'],grp=function(k){return k.indexOf('.')>0?k.split('.')[0]:k},keys=Object.keys(I18.en).map(function(k,i){return [k,i]}).sort(function(x,y){var a=ORD.indexOf(grp(x[0])),b=ORD.indexOf(grp(y[0]));a=a<0?99:a;b=b<0?99:b;return a-b||x[1]-y[1]}).map(function(x){return x[0]}),q=S.q.toLowerCase(),h='<div class="bar"><input id="tq" placeholder="Пошук за ключем або текстом…" value="'+esc(S.q)+'" style="max-width:360px"><span class="note">Зміни зберігаються одразу при виході з поля. Простий текст, без HTML.</span></div>',last='';
   keys.forEach(function(k){
+    if(HIDE.test(k))return;
     var en=S.texts['en|'+k],uk=S.texts['uk|'+k],den=I18.en[k]||'',duk=I18.uk[k]||'';
     var ve=en!=null?en:den,vu=uk!=null?uk:duk;
     if(q&&(k+' '+ve+' '+vu).toLowerCase().indexOf(q)<0)return;
-    var g=k.indexOf('.')>0?k.split('.')[0]:'(загальне)';if(g!==last){h+='<div class="grp">'+esc(g)+'</div>';last=g}
+    var g=k.indexOf('.')>0?k.split('.')[0]:k;if(g!==last){h+='<div class="grp">'+esc(GRP[g]||g)+'</div>';last=g}
     var tall=Math.max(ve.length,vu.length)>60;
     function f(l,v,mod){return (tall?'<textarea':'<input')+' data-tx="'+esc(k)+'" data-l="'+l+'"'+(tall?'>'+esc(v)+'</textarea>':' value="'+esc(v)+'">')}
     h+='<div class="tx"><div><code>'+esc(k)+'</code>'+((en!=null||uk!=null)?'<span class="mod">змінено · <a href="#" data-reset="'+esc(k)+'" style="color:inherit">скинути</a></span>':'')+'</div><div><small>English</small>'+f('en',ve)+'</div><div><small>Українська</small>'+f('uk',vu)+'</div></div>';
   });
   m.innerHTML=h;
   $('#tq').addEventListener('input',function(e){S.q=e.target.value;var pos=e.target.selectionStart;textsView(m);var n=$('#tq');n.focus();n.setSelectionRange(pos,pos)});
+}
+function imp(cm,isHeight){
+  var t=cm/2.54;
+  if(isHeight){var ft=Math.floor(t/12),i=Math.round((t-ft*12)*2)/2;if(i>=12){ft++;i=0}return ft+'′ '+Math.floor(i)+(i%1?'½':'')+'″'}
+  var r=Math.round(t*2)/2;return Math.floor(r)+(r%1?'½':'')+'″';
+}
+function paramsView(m){
+  var h='<div class="bar"><b>Параметри моделі</b><span class="note">Змінюються самі значення. Для см імперська міра перераховується автоматично, її можна виправити вручну.</span></div><div class="panel">';
+  PARAMS.forEach(function(p){
+    var r=S.params[p.k],v=r?r.value:p.d[0],im=r&&r.imp!=null?r.imp:p.d[1];
+    h+='<div class="cols" data-pk="'+p.k+'" style="align-items:end;border-bottom:1px solid var(--line);padding-bottom:.7rem"><div><label>'+esc(p.l)+' ('+p.u+')</label><input type="number" step="any" min="0" data-pf="value" value="'+esc(v)+'"></div><div><label>Імперська / додаткова міра</label><input data-pf="imp" value="'+esc(im)+'"></div><div>'+(r?'<button data-preset="'+p.k+'">Скинути</button>':'<span class="note">стандартне значення</span>')+'</div></div>';
+  });
+  h+='<div class="grp">Колір</div>';
+  TXT_PARAMS.forEach(function(p){
+    var k=p[0],ve=S.texts['en|'+k]!=null?S.texts['en|'+k]:I18.en[k],vu=S.texts['uk|'+k]!=null?S.texts['uk|'+k]:I18.uk[k];
+    h+='<div class="cols" style="border-bottom:1px solid var(--line);padding-bottom:.7rem"><div><label>'+p[1]+' · English</label><input data-tx="'+k+'" data-l="en" value="'+esc(ve)+'"></div><div><label>'+p[1]+' · Українська</label><input data-tx="'+k+'" data-l="uk" value="'+esc(vu)+'"></div></div>';
+  });
+  m.innerHTML=h+'</div>';
 }
 function imagesView(m){
   var h='<div class="bar"><b>Фото блоків сайту</b><span class="note">Замінює велике фото в блоці. «Скинути» повертає стандартне.</span></div><div class="imgs">';
@@ -253,6 +276,12 @@ function onChange(e){
     var key=el.getAttribute('data-tx'),l=el.getAttribute('data-l'),v2=el.value,def=I18[l][key]||'',sk=l+'|'+key;
     var op=(v2===def)?rest('DELETE','site_texts?key=eq.'+encodeURIComponent(key)+'&lang=eq.'+l):rest('POST','site_texts?on_conflict=key,lang',{key:key,lang:l,value:v2},'resolution=merge-duplicates,return=representation');
     op.then(function(){if(v2===def)delete S.texts[sk];else S.texts[sk]=v2;toast('Збережено')}).catch(function(er){toast(er.message,1)});
+  }else if(el.hasAttribute('data-pf')){
+    var box=el.closest('[data-pk]'),pk=box.getAttribute('data-pk'),def=PARAMS.filter(function(p){return p.k===pk})[0];
+    var vi=box.querySelector('[data-pf=value]'),ii=box.querySelector('[data-pf=imp]');
+    if(el.getAttribute('data-pf')==='value'){var num=parseFloat(vi.value);if(!isFinite(num)||num<=0){toast('Введіть число',1);return}if(def.cm)ii.value=imp(num,pk==='height')}
+    if(vi.value.trim()===''){toast('Введіть число',1);return}
+    rest('POST','site_params?on_conflict=key',{key:pk,value:String(parseFloat(vi.value)),imp:ii.value.trim()},'resolution=merge-duplicates,return=representation').then(function(r){S.params[pk]=r[0];toast('Збережено')}).catch(function(er){toast(er.message,1)});
   }else if(el.hasAttribute('data-img')&&el.files[0]){
     var key2=el.getAttribute('data-img');toast('Завантаження…');
     resize(el.files[0],1800,.85).then(function(r){var p='site/'+key2+'-'+Date.now().toString(36)+'.webp';return upload(p,r.blob).then(function(){return rest('POST','site_images?on_conflict=key',{key:key2,url:pub(p)},'resolution=merge-duplicates,return=representation')})})
@@ -265,6 +294,7 @@ function onClick(e){
   if(g('data-tab')){S.tab=g('data-tab');S.tile=null;render();return}
   if(g('data-open')){S.tile=g('data-open');render();window.scrollTo(0,0);return}
   if(g('data-reset')!=null&&b.tagName==='A'){e.preventDefault();var k=g('data-reset');Promise.all(['en','uk'].map(function(l){return rest('DELETE','site_texts?key=eq.'+encodeURIComponent(k)+'&lang=eq.'+l)})).then(function(){delete S.texts['en|'+k];delete S.texts['uk|'+k];toast('Скинуто');render()}).catch(function(er){toast(er.message,1)});return}
+  if(g('data-preset')){var pk2=g('data-preset');rest('DELETE','site_params?key=eq.'+pk2).then(function(){delete S.params[pk2];toast('Скинуто');render()}).catch(function(er){toast(er.message,1)});return}
   var act=g('data-act'),t=S.tile&&tileBy(S.tile);
   if(act==='logout'){saveSess(null);S.tiles=[];render();return}
   if(act==='back'){S.tile=null;render();return}

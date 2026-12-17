@@ -429,13 +429,13 @@ html.swap [data-i18n]{opacity:0;transition:none}
       <div class="spec__body">
         <h2 class="h2 display" id="measurements-h" data-reveal="mask"><span class="mask"><span data-i18n="m.title">Measurements</span></span></h2>
         <dl class="spec" data-reveal id="spec">
-          <div class="spec__row"><dt class="label" data-i18n="m.height">Height</dt><dd class="metric"><span class="num" data-count="181">181</span><small data-i18n="u.cm">cm</small></dd><dd class="imp">5′ 11½″</dd></div>
-          <div class="spec__row"><dt class="label" data-i18n="m.chest">Chest</dt><dd class="metric"><span class="num" data-count="102">102</span><small data-i18n="u.cm">cm</small></dd><dd class="imp">40″</dd></div>
-          <div class="spec__row"><dt class="label" data-i18n="m.waist">Waist</dt><dd class="metric"><span class="num" data-count="78">78</span><small data-i18n="u.cm">cm</small></dd><dd class="imp">30½″</dd></div>
-          <div class="spec__row"><dt class="label" data-i18n="m.hips">Hips</dt><dd class="metric"><span class="num" data-count="98">98</span><small data-i18n="u.cm">cm</small></dd><dd class="imp">38½″</dd></div>
-          <div class="spec__row"><dt class="label" data-i18n="m.hair">Hair</dt><dd class="metric" data-i18n="m.brown">Brown</dd><dd class="imp"></dd></div>
-          <div class="spec__row"><dt class="label" data-i18n="m.eyes">Eyes</dt><dd class="metric" data-i18n="m.blue">Blue</dd><dd class="imp"></dd></div>
-          <div class="spec__row"><dt class="label" data-i18n="m.shoes">Shoes</dt><dd class="metric"><span class="num" data-count="43">43</span><small>EU</small></dd><dd class="imp">9 US · 8.5 UK</dd></div>
+          <div class="spec__row" data-p="height"><dt class="label" data-i18n="m.height">Height</dt><dd class="metric"><span class="num" data-count="181">181</span><small data-i18n="u.cm">cm</small></dd><dd class="imp">5′ 11½″</dd></div>
+          <div class="spec__row" data-p="chest"><dt class="label" data-i18n="m.chest">Chest</dt><dd class="metric"><span class="num" data-count="102">102</span><small data-i18n="u.cm">cm</small></dd><dd class="imp">40″</dd></div>
+          <div class="spec__row" data-p="waist"><dt class="label" data-i18n="m.waist">Waist</dt><dd class="metric"><span class="num" data-count="78">78</span><small data-i18n="u.cm">cm</small></dd><dd class="imp">30½″</dd></div>
+          <div class="spec__row" data-p="hips"><dt class="label" data-i18n="m.hips">Hips</dt><dd class="metric"><span class="num" data-count="98">98</span><small data-i18n="u.cm">cm</small></dd><dd class="imp">38½″</dd></div>
+          <div class="spec__row" data-p="hair"><dt class="label" data-i18n="m.hair">Hair</dt><dd class="metric" data-i18n="m.brown">Brown</dd><dd class="imp"></dd></div>
+          <div class="spec__row" data-p="eyes"><dt class="label" data-i18n="m.eyes">Eyes</dt><dd class="metric" data-i18n="m.blue">Blue</dd><dd class="imp"></dd></div>
+          <div class="spec__row" data-p="shoes"><dt class="label" data-i18n="m.shoes">Shoes</dt><dd class="metric"><span class="num" data-count="43">43</span><small>EU</small></dd><dd class="imp">9 US · 8.5 UK</dd></div>
         </dl>
         <p class="spec__foot" data-reveal data-i18n="m.foot">Metric first, imperial alongside.</p>
       </div>
@@ -785,9 +785,12 @@ html.swap [data-i18n]{opacity:0;transition:none}
     var C=window.ZH_SB;if(!C||!C.url||!C.key||!window.fetch)return;
     var base=C.url.replace(/\/$/,'')+'/rest/v1/';
     function g(p){return fetch(base+p,{headers:{apikey:C.key,Authorization:'Bearer '+C.key}}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
-    Promise.all([g('tiles?select=*&visible=eq.true&order=sort.asc,slug.asc'),g('items?select=*&visible=eq.true&order=sort.asc,id.asc'),g('site_texts?select=*'),g('site_images?select=*')]).then(function(a){
+    Promise.all([g('tiles?select=*&visible=eq.true&order=sort.asc,slug.asc'),g('items?select=*&visible=eq.true&order=sort.asc,id.asc'),g('site_texts?select=*'),g('site_images?select=*'),g('site_params?select=*').catch(function(){return []})]).then(function(a){
       a[2].forEach(function(r){if(I[r.lang]&&r.value!=null)I[r.lang][r.key]=r.value});
       a[3].forEach(function(r){$$('[data-img="'+r.key+'"]').forEach(function(e){e.src=r.url})});
+      a[4].forEach(function(r){var row=$('[data-p="'+r.key+'"]');if(!row)return;var n=row.querySelector('.num'),im=row.querySelector('.imp');
+        if(n&&r.value!=null&&r.value!==''&&isFinite(+r.value)){n.setAttribute('data-count',r.value);n.textContent=r.value}
+        if(im&&r.imp!=null)im.textContent=r.imp});
       if(a[0].length){
         var by={};a[0].forEach(function(r){by[r.slug]={k:r.slug,n:r.name||'',lk:r.lk||'campaign',t:r.types||[],size:r.size||'p',area:r.area||'',items:[]}});
         a[1].forEach(function(r){var T=by[r.tile];if(T)T.items.push([r.file,r.cat,r.type,r.shot_date||'',r.caption||T.n||'',+r.aspect||0,!!r.is_cover])});
