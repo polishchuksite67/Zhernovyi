@@ -275,6 +275,9 @@ html.has-cursor .shot__frame{cursor:none}
 .footer__links a:hover{color:var(--signal)}
 .footer__name{font-size:1.05rem}
 .footer__copy{color:var(--mute)}
+.footer__by{margin-top:1.1rem;color:var(--mute);font-size:.7rem}
+.footer__by a{display:inline-block;padding-block:.5rem;color:var(--fg);transition:color .3s}
+.footer__by a:hover{color:var(--signal)}
 
 /* reveal */
 .js [data-reveal]:not([data-reveal="mask"]){opacity:.12;transform:translateY(34px);transition:opacity 1s var(--ease) var(--d,0s),transform 1.2s var(--ease) var(--d,0s)}
@@ -522,6 +525,7 @@ html.swap [data-i18n]{opacity:0;transition:none}
     </div>
     <span class="footer__copy label">© <span id="year">2026</span> <span data-i18n="name.full">Artem Zhernovyi</span></span>
   </div>
+  <div class="wrap footer__by label"><span data-i18n="f.by">Created by</span> <a href="https://www.instagram.com/ivan_polishchuk_7" target="_blank" rel="noopener">@ivan_polishchuk_7</a></div>
 </footer>
 
 <dialog class="lb" id="lb" data-i18n-aria="aria.viewer" aria-label="Photo viewer">
